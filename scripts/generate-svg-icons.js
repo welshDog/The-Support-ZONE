@@ -1,11 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
 // Create output directory if it doesn't exist
 const outputDir = path.join(__dirname, '..', 'public', 'icons');
 if (!fs.existsSync(outputDir)) {
   fs.mkdirSync(outputDir, { recursive: true });
+  console.log(`Created directory: ${outputDir}`);
 }
 
 // Icon sizes to generate
@@ -15,35 +15,55 @@ const darkColor = '#4a148c';
 
 // Function to generate SVG content
 function generateSvg(size, color) {
-  return `
-    <svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="200" height="200" rx="40" fill="${color}"/>
-      <text x="100" y="120" font-family="Arial" font-size="120" font-weight="bold" text-anchor="middle" fill="white">H</text>
-    </svg>
-  `;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" rx="40" fill="${color}" />
+  <text x="50%" y="50%" font-family="Arial" font-size="80" text-anchor="middle" dy=".3em" fill="white">HZ</text>
+</svg>`;
 }
 
 // Generate icons
-sizes.forEach(size => {
-  // Generate light version
+try {
+  sizes.forEach(size => {
+    // Generate light version
+    const lightSvg = generateSvg(size, lightColor);
+    const lightPath = path.join(outputDir, `icon-${size}x${size}.svg`);
+    fs.writeFileSync(lightPath, lightSvg);
+    console.log(`Generated: ${lightPath}`);
+    
+    // Generate dark version
+    const darkSvg = generateSvg(size, darkColor);
+    const darkPath = path.join(outputDir, `icon-${size}x${size}-dark.svg`);
+    fs.writeFileSync(darkPath, darkSvg);
+    console.log(`Generated: ${darkPath}`);
+  });
+  
+  // Create manifest file
+  const manifest = {
+    name: "Hyperfocus Zone Icons",
+    icons: sizes.map(size => ({
+      src: `icons/icon-${size}x${size}.svg`,
+      sizes: `${size}x${size}`,
+      type: "image/svg+xml",
+      purpose: "any maskable"
+    }))
+  };
+  
   fs.writeFileSync(
-    path.join(outputDir, `icon-${size}x${size}.svg`),
-    generateSvg(size, lightColor)
+    path.join(outputDir, '..', 'manifest.json'),
+    JSON.stringify(manifest, null, 2)
   );
   
-  // Generate dark version
+  console.log('\n✅ Icons generated successfully!');
+  
+  // Create a simple favicon.ico
   fs.writeFileSync(
-    path.join(outputDir, `icon-${size}x${size}-dark.svg`),
-    generateSvg(size, darkColor)
+    path.join(outputDir, '../favicon.ico'),
+    Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAOxAAADsQBlSsOGwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAADnSURBVDiNY2AYYMDCxMTERGQ8A8P//wz/GZgYGBgYGBgYGJgYGBgYGBgYGBgYGBgYGBgYGBgYGP4zMDAwMDIxMTExMjAwMDMyMjAzMjIwMDEyKDAwMDD8Z2BgYGBkYGBgYGRgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAAAGh1F8DpZ4hMAAAAASUVORK5CYII=')
   );
   
-  console.log(`Generated ${size}x${size} icons`);
-});
-
-// Create a simple favicon.ico
-fs.writeFileSync(
-  path.join(outputDir, '../favicon.ico'),
-  Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAOxAAADsQBlSsOGwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAADnSURBVDiNY2AYYMDCxMTERGQ8A8P//wz/GZgYGBgYGBgYGJgYGBgYGBgYGBgYGBgYGBgYGBgYGP4zMDAwMDIxMTExMjAwMDMyMjAzMjIwMDEyMDAwMDD8Z2BgYGBkYGBgYGRgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGAAAGh1F8DpZ4hMAAAAASUVORK5CYII=')
-);
-
-console.log('Icons generated successfully!');
+  console.log('✅ Favicon generated successfully!');
+} catch (error) {
+  console.error('\n❌ Error generating icons:', error.message);
+  process.exit(1);
+}
