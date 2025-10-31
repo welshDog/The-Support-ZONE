@@ -1,0 +1,44 @@
+# Site settings
+title: The Support ZONE
+description: Your tech support site
+theme: jekyll-theme-hacker
+
+# Build settings
+markdown: kramdown
+plugins:
+  - jekyll-feed
+
+# Theme settings
+# Customize these as needed
+header:
+  overlay_color: "#000"
+  overlay_filter: "0.5"
+  overlay_image: /assets/images/header-bg.jpg
+  cta_label: "Get Support"
+  cta_url: "#contact"
+  caption: "Your tech support solution"
+
+author:
+  name: "Your Name"
+  email: "your.email@example.com"
+
+github:
+  username: yourusername
+
+# Exclude from processing.
+# The following items will not be processed, by default. Create a custom list
+# to override the default setting.
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - .git
+  - .github
+  - .vscode
+  - .idea
+  - .gitignore
+  - README.md
+  - LICENSE
+  - CNAME
+  - .DS_Store
