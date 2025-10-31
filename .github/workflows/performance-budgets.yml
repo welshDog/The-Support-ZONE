@@ -1,0 +1,119 @@
+name: Performance Budgets
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18.x'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Install Lighthouse CI
+      run: npm install -g @lhci/cli@0.11.0
+    
+    - name: Start server
+      run: npx serve -p 5000 . &
+    
+    - name: Run Lighthouse CI
+      run: |
+        lhci collect --url=http://localhost:5000
+        lhci assert --preset=keep-data
+        lhci upload --target=temporary-public-storage
+      env:
+        LHCI_GITHUB_APP_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Check performance budgets
+      run: |
+        # Define performance budgets (in milliseconds and kilobytes)
+        MAX_FCP=2000
+        MAX_LCP=3000
+        MAX_TTI=4000
+        MAX_TBT=300
+        MAX_CLS=0.1
+        MAX_BUDGET_KB=500
+        
+        # Parse Lighthouse JSON report
+        LIGHTHOUSE_JSON=$(find .lighthouseci -name "*.report.json" -print -quit)
+        
+        if [ -z "$LIGHTHOUSE_JSON" ]; then
+          echo "No Lighthouse report found"
+          exit 1
+        fi
+        
+        # Extract metrics
+        FCP=$(jq -r '.audits["first-contentful-paint"].numericValue' "$LIGHTHOUSE_JSON" | awk '{print int($1)}')
+        LCP=$(jq -r '.audits["largest-contentful-paint"].numericValue' "$LIGHTHOUSE_JSON" | awk '{print int($1)}')
+        TTI=$(jq -r '.audits["interactive"].numericValue' "$LIGHTHOUSE_JSON" | awk '{print int($1)}')
+        TBT=$(jq -r '.audits["total-blocking-time"].numericValue' "$LIGHTHOUSE_JSON" | awk '{print int($1)}')
+        CLS=$(jq -r '.audits["cumulative-layout-shift"].numericValue' "$LIGHTHOUSE_JSON" | awk '{print $1}')
+        
+        # Extract total byte weight
+        TOTAL_BYTES=$(jq -r '.audits["total-byte-weight"].numericValue' "$LIGHTHOUSE_JSON" | awk '{print int($1/1024)}')
+        
+        # Check against budgets
+        FAILED=0
+        
+        if [ $FCP -gt $MAX_FCP ]; then
+          echo "❌ First Contentful Paint (FCP) exceeds budget: ${FCP}ms > ${MAX_FCP}ms"
+          FAILED=1
+        else
+          echo "✅ First Contentful Paint (FCP): ${FCP}ms (budget: ${MAX_FCP}ms)"
+        fi
+        
+        if [ $LCP -gt $MAX_LCP ]; then
+          echo "❌ Largest Contentful Paint (LCP) exceeds budget: ${LCP}ms > ${MAX_LCP}ms"
+          FAILED=1
+        else
+          echo "✅ Largest Contentful Paint (LCP): ${LCP}ms (budget: ${MAX_LCP}ms)"
+        fi
+        
+        if [ $TTI -gt $MAX_TTI ]; then
+          echo "❌ Time to Interactive (TTI) exceeds budget: ${TTI}ms > ${MAX_TTI}ms"
+          FAILED=1
+        else
+          echo "✅ Time to Interactive (TTI): ${TTI}ms (budget: ${MAX_TTI}ms)"
+        fi
+        
+        if (( $(echo "$TBT > $MAX_TBT" | bc -l) )); then
+          echo "❌ Total Blocking Time (TBT) exceeds budget: ${TBT}ms > ${MAX_TBT}ms"
+          FAILED=1
+        else
+          echo "✅ Total Blocking Time (TBT): ${TBT}ms (budget: ${MAX_TBT}ms)"
+        fi
+        
+        if (( $(echo "$CLS > $MAX_CLS" | bc -l) )); then
+          echo "❌ Cumulative Layout Shift (CLS) exceeds budget: ${CLS} > ${MAX_CLS}"
+          FAILED=1
+        else
+          echo "✅ Cumulative Layout Shift (CLS): ${CLS} (budget: ${MAX_CLS})"
+        fi
+        
+        if [ $TOTAL_BYTES -gt $MAX_BUDGET_KB ]; then
+          echo "❌ Total page weight exceeds budget: ${TOTAL_BYTES}KB > ${MAX_BUDGET_KB}KB"
+          FAILED=1
+        else
+          echo "✅ Total page weight: ${TOTAL_BYTES}KB (budget: ${MAX_BUDGET_KB}KB)"
+        fi
+        
+        # Exit with error if any budget is exceeded
+        if [ $FAILED -eq 1 ]; then
+          echo "\n🚨 Performance budgets not met. See above for details."
+          exit 1
+        else
+          echo "\n🎉 All performance budgets met!"
+        fi

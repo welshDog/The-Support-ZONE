@@ -1,0 +1,214 @@
+name: 🚀 Deploy to Vercel
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - '.gitignore'
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  Deploy-Production:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    name: 🏗️ Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    
+    steps:
+      - name: 🛑 Cancel Previous Runs
+        uses: styfle/cancel-workflow-action@0.11.0
+        with:
+          access_token: ${{ github.token }}
+      
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: ⎔ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'yarn'
+      
+      - name: 📦 Install Dependencies
+        run: yarn install --frozen-lockfile
+      
+      - name: 🏗️ Build Project
+        run: yarn build
+      
+      - name: 📦 Install Vercel CLI
+        run: npm install --global vercel@latest
+      
+      - name: 🔍 Vercel Pull
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      
+      - name: 🚀 Deploy to Vercel
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+      
+      - name: 📊 Run Lighthouse Audit
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+          configPath: './lighthouserc.json'
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  
+  Deploy-Preview:
+    if: github.event_name == 'pull_request'
+    name: 🎭 Deploy Preview
+    runs-on: ubuntu-latest
+    environment: preview
+    
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: ⎔ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'yarn'
+      
+      - name: 📦 Install Dependencies
+        run: yarn install --frozen-lockfile
+      
+      - name: 🏗️ Build Project
+        run: yarn build
+      
+      - name: 📦 Install Vercel CLI
+        run: npm install --global vercel@latest
+      
+      - name: 🚀 Deploy Preview
+        run: |
+          vercel --token ${{ secrets.VERCEL_TOKEN }} \
+                --prod \
+                --confirm \
+                --scope ${{ secrets.VERCEL_ORG_ID }} \
+                --build-env NEXT_PUBLIC_VERCEL_ENV=preview \
+                --env PREVIEW=true
+
+---
+
+## 📝 SETUP INSTRUCTIONS FOR GITHUB ACTIONS
+
+### Step 1: Create Vercel Account
+1. Go to https://vercel.com
+2. Sign up with GitHub
+3. Link your repository
+
+### Step 2: Get Vercel Token
+1. Go to https://vercel.com/account/tokens
+2. Create new token
+3. Copy the token
+
+### Step 3: Add GitHub Secret
+1. Go to your GitHub repo → Settings → Secrets and variables → Actions
+2. Click "New repository secret"
+3. Name: `VERCEL_TOKEN`
+4. Value: (paste your Vercel token)
+5. Click "Add secret"
+
+### Step 4: Create This File
+Save this file as: `.github/workflows/deploy.yml`
+
+```bash
+# In your project root:
+mkdir -p .github/workflows
+# Then save this file as deploy.yml
+```
+
+### Step 5: Push to GitHub
+```bash
+git add .github/workflows/deploy.yml
+git commit -m "🚀 Add auto-deploy to Vercel"
+git push origin main
+```
+
+### Step 6: Watch It Deploy!
+- Go to your repo → Actions tab
+- You'll see the deployment running
+- Click on it to see real-time logs
+- Once done, your site is LIVE!
+
+---
+
+## 🎯 ALTERNATIVE: MANUAL VERCEL DEPLOY (EASIER)
+
+If GitHub Actions seems complex, just use Vercel's Git integration:
+
+### Option A: Vercel Dashboard (2 minutes)
+1. Go to https://vercel.com/new
+2. Import your Git repository
+3. Click "Deploy"
+4. Done! Auto-deploys on every push
+
+### Option B: Vercel CLI (5 minutes)
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Login
+vercel login
+
+# Deploy
+vercel
+
+# Deploy to production
+vercel --prod
+```
+
+---
+
+## ✨ WHAT HAPPENS AFTER SETUP
+
+Every time you push code to `main` branch:
+1. GitHub Actions triggers automatically
+2. Code is checked out
+3. Vercel CLI builds the project
+4. Site deploys to production
+5. You get a live URL
+
+**Zero manual work. Just push code. Site updates automatically.**
+
+---
+
+## 🔧 TROUBLESHOOTING
+
+### Error: "VERCEL_TOKEN not found"
+- Make sure you added the secret in GitHub repo settings
+- Name must be exactly `VERCEL_TOKEN`
+
+### Error: "Vercel project not found"
+- Run `vercel` locally first to link your project
+- Or use Vercel dashboard to import the repo
+
+### Deploy Failed?
+- Check the Actions tab for error logs
+- Usually it's a missing file or incorrect path
+- Ask Cascade to debug it!
+
+---
+
+## 📊 WHAT THIS GIVES YOU
+
+✅ Automatic deployments on every push
+✅ Preview deployments for pull requests
+✅ Rollback to previous versions anytime
+✅ Custom domain support (hyperfocuszone.com)
+✅ Global CDN (site loads fast worldwide)
+✅ HTTPS enabled automatically
+✅ Zero config needed after setup
+
+**This is production-grade deployment used by billion-dollar companies. You're getting it for FREE.** 🚀
+
+---
+
+Save this file as: `.github/workflows/deploy.yml`

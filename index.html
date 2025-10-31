@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Character encoding and responsive viewport (must be in head) -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💎⚡ Support the Hyperfocus Empire ⚡💎</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="public/icons/icon-32x32.png" type="image/png">
+    <link rel="icon" href="public/icons/icon-192x192.png" type="image/png" sizes="192x192">
+    
+    <!-- Apple Touch Icons (single declaration with sizes attribute) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="public/icons/icon-192x192.png">
+    
+    <!-- PWA -->
+    <link rel="manifest" href="public/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Theme Colors 
+         Note: Firefox has limited support for theme-color media queries -->
+    <meta name="theme-color" content="#bf00ff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#4a148c" media="(prefers-color-scheme: dark)">
+    
+    <!-- Service Worker -->
+    <script>
+      // Initialize progress bar
+      document.addEventListener('DOMContentLoaded', function() {
+        const progressFill = document.querySelector('.progress-fill');
+        if (progressFill) {
+          const progress = progressFill.getAttribute('data-progress');
+          progressFill.style.width = `${progress}%`;
+        }
+      });
+
+      // Register service worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(registration => {
+              console.log('ServiceWorker registration successful');
+            })
+            .catch(err => {
+              console.log('ServiceWorker registration failed: ', err);
+            });
+        });
+      }
+    </script>
+    
+    <!-- SEO & Social Meta -->
+    <meta name="description" content="Support the world's most neurodivergent-friendly creator tools. Built by ADHD minds, for ADHD minds. Every pound changes lives.">
+    <meta name="keywords" content="ADHD, neurodivergent, creators, tools, accessibility, donation, support">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Support Hyperfocus Empire - ND Creator Tools">
+    <meta property="og:description" content="Building accessibility-first tools for ADHD, dyslexic, and autistic creators worldwide.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hyperfocuszone.com">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Support Hyperfocus Empire">
+    <meta name="twitter:description" content="ND-friendly creator tools. Built different.">
+    
+    <!-- PWA & Accessibility -->
+    <meta name="color-scheme" content="dark light">
+    
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://ko-fi.com">
+    <link rel="dns-prefetch" href="https://ko-fi.com">
+    <link rel="preconnect" href="https://discord.com">
+    <link rel="dns-prefetch" href="https://discord.com">
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="styles.css" as="style">
+    <link rel="preload" href="voice-commands.js" as="script">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Skip Links for Screen Readers -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#donation-section" class="skip-link">Skip to donation</a>
+</head>
+
+<body>
+    <!-- Voice Status Indicator with Enhanced ARIA -->
+    <div id="voice-status" class="voice-status" role="status" aria-live="polite" aria-atomic="true">
+        <span id="voice-indicator" aria-hidden="true">🎤</span>
+        <span id="voice-text">Say "help" for commands</span>
+        <span class="sr-only">Voice commands are ready. Say "help" for a list of available commands.</span>
+    </div>
+    
+    <!-- Alert Container for Important Messages -->
+    <div id="a11y-announcements" class="sr-only" role="alert" aria-atomic="true"></div>
+
+    <!-- Accessibility Controls -->
+    <div class="accessibility-controls" aria-label="Accessibility options">
+        <button id="toggle-dyslexia-font" aria-label="Toggle dyslexia-friendly font">Aa</button>
+        <button id="toggle-high-contrast" aria-label="Toggle high contrast mode">🔆</button>
+        <button id="toggle-focus-mode" aria-label="Toggle focus mode">🎯</button>
+        <button id="toggle-voice" aria-label="Toggle voice commands">🎤</button>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content" role="main">
+        
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="container">
+                <h1 id="hero-title" class="hero-title">
+                    💎⚡ Support the Hyperfocus Empire ⚡💎
+                </h1>
+                
+                <p class="hero-subtitle">
+                    Building the world's most <strong>neurodivergent-friendly creator tools</strong>. 
+                    By ADHD minds, for ADHD minds. Every pound changes lives.
+                </p>
+                
+                <div class="hero-stats" aria-label="Current support statistics">
+                    <div class="stat">
+                        <span class="stat-number" id="supporter-count">127</span>
+                        <span class="stat-label">Amazing Supporters</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="tools-built">8</span>
+                        <span class="stat-label">Tools Built</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="lives-changed">2.5k</span>
+                        <span class="stat-label">Lives Changed</span>
+                    </div>
+                </div>
+
+                <!-- Primary CTA -->
+                <div class="cta-primary">
+                    <a href="#donation-section" 
+                       class="btn btn-primary btn-large" 
+                       id="primary-support-btn"
+                       aria-describedby="primary-cta-desc">
+                        🚀 Support Our Mission Now
+                    </a>
+                    <p id="primary-cta-desc" class="cta-description">
+                        Join 127+ supporters building the future of ND-friendly tools
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impact Section -->
+        <section class="impact" aria-labelledby="impact-title">
+            <div class="container">
+                <h2 id="impact-title">🎯 Your Impact in Action</h2>
+                
+                <div class="impact-grid">
+                    <div class="impact-card">
+                        <div class="impact-icon">💎</div>
+                        <h3>£3 Donation</h3>
+                        <p>Powers our servers for <strong>2 hours</strong><br>
+                        Serves 100+ creators worldwide</p>
+                    </div>
+                    
+                    <div class="impact-card">
+                        <div class="impact-icon">⚡</div>
+                        <h3>£15 Monthly</h3>
+                        <p>Funds <strong>1 new accessibility feature</strong><br>
+                        Voice UI, focus modes, dyslexia fonts</p>
+                    </div>
+                    
+                    <div class="impact-card">
+                        <div class="impact-icon">🏆</div>
+                        <h3>£50 Monthly</h3>
+                        <p>Sponsors <strong>1 developer for a day</strong><br>
+                        Builds tools that help thousands</p>
+                    </div>
+                </div>
+                
+                <!-- Progress to Next Goal -->
+                <div class="progress-section">
+                    <h3>Current Goal: £500/month sustainable funding</h3>
+                    <div class="progress-bar" role="progressbar" aria-valuenow="32" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to monthly goal">
+                        <div class="progress-fill" data-progress="32"></div>
+                        <span class="progress-text">£160 / £500 monthly</span>
+                    </div>
+                    <p class="progress-description">
+                        <strong>68% to go!</strong> This funds full-time development of ND creator tools.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Support Tiers -->
+        <section id="donation-section" class="support-tiers" aria-labelledby="tiers-title">
+            <div class="container">
+                <h2 id="tiers-title">🚀 Choose Your Support Level</h2>
+                <p class="section-subtitle">
+                    Every tier gets you exclusive access, early features, and direct impact on development!
+                </p>
+
+                <div class="tiers-grid">
+                    
+                    <!-- Focus Warrior Tier -->
+                    <div class="tier-card tier-focus">
+                        <div class="tier-header">
+                            <h3 class="tier-name">🌟 Focus Warrior</h3>
+                            <div class="tier-price">£5<span class="tier-period">/month</span></div>
+                        </div>
+                        
+                        <ul class="tier-features" aria-label="Focus Warrior benefits">
+                            <li>✅ Discord VIP role &amp; channels</li>
+                            <li>✅ Early access to new tools</li>
+                            <li>✅ Monthly team updates</li>
+                            <li>✅ BROski$ bonus rewards</li>
+                            <li>✅ Community voting rights</li>
+                        </ul>
+                        
+                        <a href="https://ko-fi.com/hyperfocuszone/tiers" 
+                           class="btn btn-secondary tier-btn"
+                           data-tier="focus-warrior"
+                           aria-label="Support as Focus Warrior for £5 per month">
+                            Join Focus Warriors
+                        </a>
+                    </div>
+
+                    <!-- Elite Agent Tier -->
+                    <div class="tier-card tier-elite tier-popular">
+                        <div class="tier-badge">Most Popular</div>
+                        <div class="tier-header">
+                            <h3 class="tier-name">💎 Elite Agent</h3>
+                            <div class="tier-price">£15<span class="tier-period">/month</span></div>
+                        </div>
+                        
+                        <ul class="tier-features" aria-label="Elite Agent benefits">
+                            <li>✅ Everything in Focus Warrior</li>
+                            <li>✅ Weekly 1:1 office hours</li>
+                            <li>✅ Beta testing privileges</li>
+                            <li>✅ Custom ADHD workflow sessions</li>
+                            <li>✅ Direct feedback to Chief Lyndz</li>
+                            <li>✅ Exclusive productivity templates</li>
+                        </ul>
+                        
+                        <a href="https://ko-fi.com/hyperfocuszone/tiers" 
+                           class="btn btn-primary tier-btn"
+                           data-tier="elite-agent"
+                           aria-label="Support as Elite Agent for £15 per month">
+                            Become Elite Agent
+                        </a>
+                    </div>
+
+                    <!-- Empire Builder Tier -->
+                    <div class="tier-card tier-empire">
+                        <div class="tier-header">
+                            <h3 class="tier-name">👑 Empire Builder</h3>
+                            <div class="tier-price">£50<span class="tier-period">/month</span></div>
+                        </div>
+                        
+                        <ul class="tier-features" aria-label="Empire Builder benefits">
+                            <li>✅ Everything in Elite Agent</li>
+                            <li>✅ Monthly strategy calls</li>
+                            <li>✅ Co-development opportunities</li>
+                            <li>✅ Revenue sharing possibilities</li>
+                            <li>✅ Your name in credits</li>
+                            <li>✅ Early access to commercial tools</li>
+                        </ul>
+                        
+                        <a href="https://ko-fi.com/hyperfocuszone/tiers" 
+                           class="btn btn-accent tier-btn"
+                           data-tier="empire-builder"
+                           aria-label="Support as Empire Builder for £50 per month">
+                            Build the Empire
+                        </a>
+                    </div>
+                </div>
+
+                <!-- One-Time Support -->
+                <div class="one-time-support">
+                    <h3>☕ Or Support Once</h3>
+                    <div class="one-time-buttons">
+                        <a href="https://ko-fi.com/hyperfocuszone" 
+                           class="btn btn-outline" 
+                           data-amount="3"
+                           aria-label="One-time £3 donation">£3 Coffee</a>
+                        <a href="https://ko-fi.com/hyperfocuszone" 
+                           class="btn btn-outline" 
+                           data-amount="10"
+                           aria-label="One-time £10 donation">£10 Boost</a>
+                        <a href="https://ko-fi.com/hyperfocuszone" 
+                           class="btn btn-outline" 
+                           data-amount="25"
+                           aria-label="One-time £25 donation">£25 Power-Up</a>
+                        <a href="https://paypal.me/hyperfocuszone" 
+                           class="btn btn-outline"
+                           aria-label="Custom amount via PayPal">Custom Amount</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="testimonials" aria-labelledby="testimonials-title">
+            <div class="container">
+                <h2 id="testimonials-title">💬 What Supporters Say</h2>
+                
+                <div class="testimonials-grid">
+                    <blockquote class="testimonial">
+                        <p>"Hyperfocus tools literally changed how I work with ADHD. Worth every penny!"</p>
+                        <cite>– Alex K., Elite Agent</cite>
+                    </blockquote>
+                    
+                    <blockquote class="testimonial">
+                        <p>"Finally, productivity tools that actually understand neurodivergent minds."</p>
+                        <cite>– Jamie R., Focus Warrior</cite>
+                    </blockquote>
+                    
+                    <blockquote class="testimonial">
+                        <p>"The community support alone is incredible. Best investment I've made."</p>
+                        <cite>– Sam L., Empire Builder</cite>
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="faq" aria-labelledby="faq-title">
+            <div class="container">
+                <h2 id="faq-title">❓ Frequently Asked Questions</h2>
+                
+                <div class="faq-grid">
+                    <details class="faq-item">
+                        <summary>Why support Hyperfocus Empire?</summary>
+                        <p>We're building tools that actually work for neurodivergent brains. Every feature is designed by ADHD/dyslexic/autistic developers who understand the struggle. Your support funds development, hosting, and keeps everything free or affordable for creators worldwide.</p>
+                    </details>
+                    
+                    <details class="faq-item">
+                        <summary>How is the money used?</summary>
+                        <p>100% transparency: Server costs (£20/month), API fees (£30/month), development tools (£40/month), paying contributors fairly (rest goes here). We publish monthly spending reports for all supporters.</p>
+                    </details>
+                    
+                    <details class="faq-item">
+                        <summary>Can I cancel anytime?</summary>
+                        <p>Absolutely! Ko-fi and GitHub Sponsors let you cancel with 1 click. No contracts, no commitments. You keep access to everything you've already received.</p>
+                    </details>
+                    
+                    <details class="faq-item">
+                        <summary>Do you take feature requests?</summary>
+                        <p>YES! Supporters vote on our roadmap. Elite Agents get direct access to Chief Lyndz for feature discussions. Empire Builders can co-develop new tools.</p>
+                    </details>
+                    
+                    <details class="faq-item">
+                        <summary>Is this actually accessible?</summary>
+                        <p>Every feature is WCAG 2.1 AA compliant. We test with screen readers, voice control, keyboard-only navigation, and dyslexia-friendly fonts. If something doesn't work for your brain, we fix it.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community -->
+        <section class="community" aria-labelledby="community-title">
+            <div class="container">
+                <h2 id="community-title">💬 Join the Community</h2>
+                
+                <div class="community-grid">
+                    <div class="community-card">
+                        <h3>Discord Community</h3>
+                        <p>Join 2,000+ ADHD warriors, share wins, get support, vote on features.</p>
+                        <a href="https://discord.gg/hyperfocuszone" 
+                           class="btn btn-secondary"
+                           aria-label="Join Discord community with 2,000+ members">
+                            Join Discord
+                        </a>
+                    </div>
+                    
+                    <div class="community-card">
+                        <h3>GitHub Sponsor</h3>
+                        <p>Support development directly, get contributor access, 0% fees.</p>
+                        <a href="https://github.com/sponsors/welshdog" 
+                           class="btn btn-secondary"
+                           aria-label="Become GitHub sponsor with zero fees">
+                            GitHub Sponsor
+                        </a>
+                    </div>
+                    
+                    <div class="community-card">
+                        <h3>Business Inquiries</h3>
+                        <p>Partnership opportunities, custom development, consulting.</p>
+                        <a href="mailto:business@hyperfocuszone.com" 
+                           class="btn btn-secondary"
+                           aria-label="Contact for business partnerships">
+                            Contact Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Hyperfocus Empire</h3>
+                    <p>Built with 💚 by Chief Lyndz and the Hyperfocus Community.<br>
+                    Designed for ADHD minds, by ADHD minds.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#donation-section">Support Us</a></li>
+                        <li><a href="https://discord.gg/hyperfocuszone">Discord</a></li>
+                        <li><a href="https://github.com/welshdog">GitHub</a></li>
+                        <li><a href="mailto:business@hyperfocuszone.com">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Connect With Me</h3>
+                    <div class="social-links">
+                        <a href="https://www.tiktok.com/@xdwelshdog" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           class="social-link tiktok"
+                           aria-label="Follow me on TikTok">
+                            <span class="social-icon">🎵</span>
+                            <span class="social-text">TikTok</span>
+                        </a>
+                        
+                        <a href="https://discord.com/channels/1212443870856613949/1214274860818239508" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           class="social-link discord"
+                           aria-label="Join my Discord community">
+                            <span class="social-icon">💜</span>
+                            <span class="social-text">Discord</span>
+                        </a>
+                        
+                        <a href="https://github.com/welshDog" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           class="social-link github"
+                           aria-label="View my GitHub profile">
+                            <span class="social-icon">💻</span>
+                            <span class="social-text">GitHub</span>
+                        </a>
+                        
+                        <a href="https://instagram.com/xdwelshdog" 
+                           target="_blank" 
+                           rel="noopener noreferrer" 
+                           class="social-link instagram"
+                           aria-label="Follow me on Instagram">
+                            <span class="social-icon">📸</span>
+                            <span class="social-text">Instagram</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Voice Commands</h3>
+                    <ul>
+                        <li>Say "support" → Go to donations</li>
+                        <li>Say "help" → Show all commands</li>
+                        <li>Say "focus" → Enable focus mode</li>
+                        <li>Say "join" → Join Discord</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 Hyperfocus Empire. Open source. Community owned. ND powered.</p>
+                <p class="footer-stats">
+                    Serving <span id="footer-creators">2,500+</span> neurodivergent creators worldwide.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="voice-commands.js" defer></script>
+    <script src="analytics.js" defer></script>
+    
+    <!-- Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+    
+    <!-- Add API Service -->
+    <script src="/js/api.js"></script>
+    
+    <!-- Test Form for API -->
+    <div class="container" style="margin: 2rem auto; max-width: 600px;">
+        <h2>Create Support Ticket</h2>
+        <form id="ticketForm" class="support-form">
+            <div class="form-group">
+                <label for="ticketTitle">Title</label>
+                <input type="text" id="ticketTitle" required class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="ticketPriority">Priority</label>
+                <select id="ticketPriority" required class="form-control">
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Ticket</button>
+        </form>
+        
+        <div id="ticketList" class="ticket-list" style="margin-top: 2rem;">
+            <h3>Support Tickets</h3>
+            <div id="ticketsContainer">Loading tickets...</div>
+        </div>
+    </div>
+
+    <style>
+        .ticket-list {
+            background: #2d2d2d;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        .ticket {
+            background: #3a3a3a;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ticket.priority-high { border-left: 4px solid #ff4d4d; }
+        .ticket.priority-medium { border-left: 4px solid #ffc107; }
+        .ticket.priority-low { border-left: 4px solid #4caf50; }
+    </style>
+
+    <script>
+        // DOM Elements
+        const ticketForm = document.getElementById('ticketForm');
+        const ticketsContainer = document.getElementById('ticketsContainer');
+
+        // Load tickets on page load
+        document.addEventListener('DOMContentLoaded', loadTickets);
+
+        // Handle form submission
+        ticketForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('ticketTitle').value;
+            const priority = document.getElementById('ticketPriority').value;
+            
+            try {
+                await apiService.createTicket({ title, priority });
+                ticketForm.reset();
+                loadTickets();
+            } catch (error) {
+                alert('Failed to create ticket. Please try again.');
+                console.error(error);
+            }
+        });
+
+        // Load and display tickets
+        async function loadTickets() {
+            try {
+                const tickets = await apiService.getTickets();
+                displayTickets(tickets);
+            } catch (error) {
+                ticketsContainer.innerHTML = 'Failed to load tickets. Please refresh the page.';
+                console.error(error);
+            }
+        }
+
+        // Display tickets in the UI
+        function displayTickets(tickets) {
+            if (!tickets || tickets.length === 0) {
+                ticketsContainer.innerHTML = 'No tickets found. Create one above!';
+                return;
+            }
+
+            ticketsContainer.innerHTML = tickets.map(ticket => `
+                <div class="ticket priority-${ticket.priority.toLowerCase()}">
+                    <div>
+                        <h4>${ticket.title}</h4>
+                        <small>Priority: ${ticket.priority} • Status: ${ticket.status}</small>
+                    </div>
+                    <span>${new Date(ticket.createdAt).toLocaleDateString()}</span>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
+```
